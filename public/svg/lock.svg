@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" overflow="visible">
+	<defs>
+		<linearGradient id="lock-glass-outline-og" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24">
+			<stop offset="0.15" stop-color="#fff" />
+			<stop offset="0.6" stop-color="#000" />
+		</linearGradient>
+		<clipPath id="lock-glass-outline-oc0">
+			<path d="M8 11L16 11A3 3 0 0 1 19 14L19 18A3 3 0 0 1 16 21L8 21A3 3 0 0 1 5 18L5 14A3 3 0 0 1 8 11Z" />
+		</clipPath>
+		<mask id="lock-glass-outline-om0" maskUnits="userSpaceOnUse" x="-2" y="-2" width="28" height="28">
+			<rect x="-2" y="-2" width="28" height="28" fill="url(#lock-glass-outline-og)" />
+			<path d="M8 11L16 11A3 3 0 0 1 19 14L19 18A3 3 0 0 1 16 21L8 21A3 3 0 0 1 5 18L5 14A3 3 0 0 1 8 11Z" fill="none"
+				stroke="#000" stroke-width="2.65" stroke-linejoin="round" />
+		</mask>
+	</defs>
+	<path d="M8 11L16 11A3 3 0 0 1 19 14L19 18A3 3 0 0 1 16 21L8 21A3 3 0 0 1 5 18L5 14A3 3 0 0 1 8 11Z"
+		fill="currentColor" fill-opacity="0.14" stroke="none" />
+	<g clip-path="url(#lock-glass-outline-oc0)">
+		<path d="M8 11L16 11A3 3 0 0 1 19 14L19 18A3 3 0 0 1 16 21L8 21A3 3 0 0 1 5 18L5 14A3 3 0 0 1 8 11Z" fill="none"
+			stroke="currentColor" stroke-opacity="0.6" stroke-width="4.05" stroke-linejoin="round"
+			mask="url(#lock-glass-outline-om0)" />
+	</g>
+	<g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M8 11L16 11A3 3 0 0 1 19 14L19 18A3 3 0 0 1 16 21L8 21A3 3 0 0 1 5 18L5 14A3 3 0 0 1 8 11Z" />
+		<path d="M8 11L8 8C8 5.791 9.791 4 12 4C14.209 4 16 5.791 16 8L16 11" />
+		<path d="M12 15L12 17" />
+	</g>
+</svg>

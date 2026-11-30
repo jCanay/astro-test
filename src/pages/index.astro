@@ -8,18 +8,18 @@ import PresentDesign from "../components/PresentDesign.astro";
 ---
 
 <script>
-  const sfxBgMusic = new Audio("/audio/snoopy-jazz-music.ogg");
-  sfxBgMusic.loop = true; // Activa la reproducción en bucle
-  sfxBgMusic.volume = 0.5; // Volumen al 50%
+  import { playSound } from "../lib/sounds";
 
   const video = document.querySelector<HTMLVideoElement>("video.snoopy")!;
   const trigger = document.querySelector<HTMLElement>("div.screen")!;
+  const content = document.querySelector<HTMLElement>("div.advent")!;
 
   trigger.addEventListener("click", () => {
     video.play();
-    sfxBgMusic.play();
+    playSound("bgMusic", { loop: true });
     trigger.style.zIndex = "0";
     trigger.style.backgroundColor = "transparent";
+    content.style.pointerEvents = "all";
   });
 
   // function iniciarMusica() {
@@ -47,7 +47,7 @@ import PresentDesign from "../components/PresentDesign.astro";
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Calendario de adviento</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -62,7 +62,7 @@ import PresentDesign from "../components/PresentDesign.astro";
     <main>
       <div class="screen" />
       <video loop class="snoopy">
-        <source src="video/snoopy-bg-long.mp4" type="video/mp4" />
+        <source src="video/snoopy-bg-short.mp4" type="video/mp4" />
       </video>
       <div class="advent">
         <div class="content">
@@ -146,6 +146,7 @@ import PresentDesign from "../components/PresentDesign.astro";
   }
 
   .advent {
+    pointer-events: none;
     position: relative;
     display: flex;
     width: 100%;
@@ -164,7 +165,8 @@ import PresentDesign from "../components/PresentDesign.astro";
 
   .content {
     /* position: absolute; */
-    width: fit-content;
+    width: 100%;
+    max-width: 60rem;
     gap: 2rem;
     /* background-image: url("house2.svg"); */
     background-repeat: no-repeat;
@@ -173,6 +175,7 @@ import PresentDesign from "../components/PresentDesign.astro";
     overflow: visible;
     display: flex;
     flex-direction: column;
+    padding: 2rem clamp(0.25rem, 1dvw, 1rem);
   }
 
   header section {
@@ -209,52 +212,73 @@ import PresentDesign from "../components/PresentDesign.astro";
   :global(header .wrapper) {
     background-color: #fff2;
     backdrop-filter: blur(10px);
-    border-radius: 2rem;
+    border-radius: clamp(1rem, 2.5vw, 2rem);
     border: solid 2px #fff;
   }
 
   :global(.grid) {
     --max-cols: 6; /* Máximo absoluto de columnas */
-    --gap: 2rem; /* Espacio entre columnas */
-    --min-col-width: 100px; /* Ancho mínimo en móviles */
-    --max-col-width: 100px; /* Tamaño deseado para cada tarjeta (.counter) */
+    --gap: clamp(0.25rem, 2.5vw, 2rem); /* Espacio entre columnas */
+    --padding: clamp(0.25rem, 2.5vw, 2rem);
+    --min-col-width: 1rem; /* Ancho mínimo en móviles */
+    --max-col-width: 10rem; /* Tamaño deseado para cada tarjeta (.counter) */
 
-    box-sizing: content-box;
+    /* box-sizing: content-box; */
     position: relative;
-    display: grid;
-    background-color: #fff2;
-    border: solid 2px #fff;
-    border-radius: 2rem;
-    gap: var(--gap);
-    padding: 2rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
     width: 100%;
-    margin-inline: auto;
-    place-content: center;
-    place-items: center;
+    gap: var(--gap);
+    padding: var(--padding);
+    border: solid 2px #fff;
+    border-radius: clamp(1rem, 2.5vw, 2rem);
+    background-color: #fff2;
+
+    /* width: 100%; */
+    /* margin-inline: auto;
+       place-content: center;
+       place-items: center; */
 
     /* 1. Limita el crecimiento del contenedor al tamaño de tus tarjetas pequeñas */
-    max-width: calc(
-      (var(--max-cols) * var(--max-col-width)) + ((var(--max-cols) - 1) * var(--gap)) + 4rem
-    );
+    /* max-width: calc(
+         (var(--max-cols) * var(--max-col-width)) + ((var(--max-cols) - 1) * var(--gap)) + 4rem
+       ); */
 
-    /* 2. Calcula el ancho mínimo porcentual para que nunca quepan más de 5 */
-    --cols-limit: calc((100% - (var(--max-cols) - 1) * var(--gap)) / var(--max-cols) - 1px);
+    /* 2. Calcula el ancho mínimo porcentual para que nunca quepan más de las establecidas */
+    /* --cols-limit: calc((100% - (var(--max-cols) - 1) * var(--gap)) / var(--max-cols) - 1px); */
 
     /* 3. Usa el mayor entre el mínimo fijo (125px) y el límite de 5 columnas */
-    grid-template-columns: repeat(
-      auto-fill,
-      minmax(max(min(100%, var(--min-col-width)), var(--cols-limit)), 1fr)
-    );
+    /* grid-template-columns: repeat(auto-fill, minmax(max(min(100%, var(--min-col-width))), 1fr));
+       grid-template-columns: repeat(auto-fill, 1fr); */
 
     /* backdrop-filter: blur(10px); */
+
+    & article.gift {
+      /* flex: 1; */
+      flex: 0 0 calc((100% - (var(--max-cols) - 1) * var(--gap)) / var(--max-cols));
+      aspect-ratio: 1;
+    }
 
     &::before {
       content: "";
       backdrop-filter: blur(10px);
-      border-radius: 2rem;
+      border-radius: clamp(1rem, 2.5vw, 2rem);
+      inset: 0;
       width: 100%;
       height: 100%;
       position: absolute;
+    }
+  }
+
+  @media screen and (max-width: 1000px) {
+    :global(.grid) {
+      --max-cols: 4;
+    }
+  }
+
+  @media screen and (max-width: 500px) {
+    :global(.grid) {
+      --max-cols: 2;
     }
   }
 

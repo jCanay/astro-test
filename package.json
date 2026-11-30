@@ -25,14 +25,17 @@
     "astro": "^7.4.5",
     "better-sqlite3": "^13.1.1",
     "react": "^19.3.1",
+    "react-confetti": "^6.4.0",
     "react-countdown": "^2.3.6",
     "react-dom": "^19.3.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vanilla-tilt": "^1.8.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.6",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "eslint": "^10.14.0",
     "eslint-plugin-astro": "^3.2.1",
     "prettier": "^3.9.10",

@@ -28,7 +28,7 @@
   --wrap-color: oklch(69.786% 0.162 150.628);
   width: 100%;
   aspect-ratio: 1;
-  border: solid red 1px;
+  /* border: solid red 1px; */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -36,5 +36,11 @@
 
   & svg {
     position: absolute;
+  }
+
+  & .lid {
+    transform-origin: 0% 50%;
+    z-index: 10;
+    /* height: 100%; */
   }
 }

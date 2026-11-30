@@ -2,7 +2,7 @@ import styles from "./gift.module.css";
 import Counter from "../../lib/counter.ts";
 
 interface Props {
-  width: string;
+  maxWidth: string;
   label: number;
   color: "red" | "green" | "blue" | "yellow" | "pink" | "orange";
 }
@@ -71,19 +71,21 @@ const config: Config = {
   },
 };
 
-export default function GiftBox({ width, label, color = "green" }: Props) {
+export default function GiftBox({ maxWidth, label, color = "green" }: Props) {
+  // Pasar ref hacia arriba
+
   return (
     <article
-      className={styles.gift}
+      className={`${styles.gift} gift-box`}
       style={
         {
           "--box": config.colors[color].base,
           "--ribbon": config.colors[color].ribbon,
-          width,
+          maxWidth,
         } as React.CSSProperties
       }
     >
-      <svg className="lid" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <svg className={`${styles.lid} lid`} viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
         <g id="flat">
           <rect height="12" className={styles["box-base"]} width="58" x="3" y="15" />
           <rect height="12" className={styles["ribbon-base"]} width="12" x="26" y="15" />
@@ -127,7 +129,7 @@ export default function GiftBox({ width, label, color = "green" }: Props) {
           />
         </g>
       </svg>
-      <svg className="base" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <svg className={`${styles.base} base`} viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
         <g id="flat">
           <rect height="34" className={styles["box-base"]} width="52" x="6" y="27" />
           <rect height="4" className={styles["box-dark"]} width="52" x="6" y="27" />
