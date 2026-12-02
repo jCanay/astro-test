@@ -1,34 +1,67 @@
 import type { APIRoute } from "astro";
 import db from "../../lib/database";
+import { getRewardUnlockTime } from "../../lib/rewards";
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
   try {
-    const { id } = await request.json();
+    let body: unknown;
 
-    if (!Number.isInteger(Number(id))) {
-      return new Response(JSON.stringify({ error: "ID no válido" }), { status: 400 });
+    try {
+      body = await request.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "El cuerpo de la solicitud no es válido" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
-    const resultado = db
-      .prepare(
-        `
+    if (body === null || typeof body !== "object" || !("id" in body)) {
+      return new Response(JSON.stringify({ error: "ID no válido" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const id = Number(body.id);
+
+    if (!Number.isInteger(id) || id < 1) {
+      return new Response(JSON.stringify({ error: "ID no válido" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const premio = db.prepare("SELECT id, fecha AS date FROM premios WHERE id = ?").get(id) as
+      { id: number; date: string } | undefined;
+
+    if (!premio) {
+      return new Response(JSON.stringify({ error: "Premio no encontrado" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    if (Date.now() < getRewardUnlockTime(premio.date)) {
+      return new Response(JSON.stringify({ error: "Este regalo todavía no está disponible" }), {
+        status: 409,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    db.prepare(
+      `
       UPDATE premios
-      SET premioDesbloqueado = 1
+      SET state = 'OPENED'
       WHERE id = ?
     `,
-      )
-      .run(Number(id));
-
-    if (resultado.changes === 0) {
-      return new Response(JSON.stringify({ error: "Premio no encontrado" }), { status: 404 });
-    }
+    ).run(id);
 
     return new Response(
       JSON.stringify({
         success: true,
-        id: Number(id),
+        id,
         premioDesbloqueado: true,
       }),
       {

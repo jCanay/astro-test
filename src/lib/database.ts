@@ -8,54 +8,23 @@ const db = new Database(rutaDB);
 db.exec(`
   CREATE TABLE IF NOT EXISTS premios (
     id INTEGER PRIMARY KEY,
-    date TEXT NOT NULL,
+    fecha TEXT NOT NULL,
     state TEXT NOT NULL,
-		code TEXT NOT NULL,
+    code TEXT NOT NULL,
     hint TEXT NOT NULL,
     imgUrl TEXT NOT NULL,
     title TEXT NOT NULL,
-		desc TEXT NOT NULL
+    desc TEXT NOT NULL
   )
 `);
 
+const columns = db.pragma("table_info(premios)") as { name: string }[];
+
+if (
+  columns.some((column) => column.name === "date") &&
+  !columns.some((column) => column.name === "fecha")
+) {
+  db.exec('ALTER TABLE premios RENAME COLUMN "date" TO "fecha"');
+}
+
 export default db;
-
-// const mock = {
-//   id: 1,
-//   date: "2026-12-01T00:00:00",
-//   state: "WAITING",
-//   hint: "",
-//   imgUrl: "",
-//   title: "",
-//   desc: "",
-// };
-
-// const mock1 = {
-//   id: 1,
-//   date: "2026-12-01T00:00:00",
-//   state: "WAITING",
-//   hint: "El primero de muchos...",
-//   imgUrl: "ana-huang.jpg",
-//   title: "Rey De La Ira",
-//   desc: "",
-// };
-
-// const mock2 = {
-//   id: 1,
-//   date: "2026-12-02T00:00:00",
-//   state: "WAITING",
-//   hint: "¿Calicó?",
-//   imgUrl: "calico.jpg",
-//   title: "Taza Avellana",
-//   desc: "calico.jpg",
-// };
-
-// const mock3 = {
-//   id: 1,
-//   date: "2026-12-03T00:00:00",
-//   state: "WAITING",
-//   hint: "El primero de muchos...",
-//   imgUrl: "Tenemos algo entre manos...",
-//   title: "Squishy Navideño",
-//   desc: "",
-// };

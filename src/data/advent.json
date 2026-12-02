@@ -3,6 +3,236 @@
     {
       "id": 1,
       "date": "2026-12-01T00:00:00",
+      "state": "OPENED",
+      "code": "k9p",
+      "hint": "El primero de muchos...",
+      "imgUrl": "ana-huang.jpg",
+      "title": "Rey de la Ira",
+      "desc": "Pa que vuelvas a leer los libros estos guarrindongos que te gustan, jejeje."
+    },
+    {
+      "id": 2,
+      "date": "2026-12-02T00:00:00",
+      "state": "WAITING",
+      "code": "a4r",
+      "hint": "¿Desierto Calico?",
+      "imgUrl": "calico.jpg",
+      "title": "Taza Gato Calicó",
+      "desc": "Me recordó a Avellana así que ahora puedes desayunar con ella jajasjaj."
+    },
+    {
+      "id": 3,
+      "date": "2026-12-03T00:00:00",
+      "state": "WAITING",
+      "code": "m7x",
+      "hint": "Tenemos algo entre manos",
+      "imgUrl": "manzana.jpg",
+      "title": "Squishy Navideño",
+      "desc": "Un poco lo que pides vs lo que te llega. Si no te mola me lo puedes dar ;)"
+    },
+    {
+      "id": 4,
+      "date": "2026-12-04T00:00:00",
+      "state": "WAITING",
+      "code": "t2l",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 5,
+      "date": "2026-12-05T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 6,
+      "date": "2026-12-06T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 7,
+      "date": "2026-12-07T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 8,
+      "date": "2026-12-08T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 9,
+      "date": "2026-12-09T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 10,
+      "date": "2026-12-10T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 11,
+      "date": "2026-12-11T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 12,
+      "date": "2026-12-12T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 13,
+      "date": "2026-12-13T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 14,
+      "date": "2026-12-14T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 15,
+      "date": "2026-12-15T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 16,
+      "date": "2026-12-16T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 17,
+      "date": "2026-12-17T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 18,
+      "date": "2026-12-18T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 19,
+      "date": "2026-12-19T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 20,
+      "date": "2026-12-20T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 21,
+      "date": "2026-12-21T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 22,
+      "date": "2026-12-22T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 23,
+      "date": "2026-12-23T00:00:00",
+      "state": "WAITING",
+      "code": "",
+      "hint": "",
+      "imgUrl": "",
+      "title": "",
+      "desc": ""
+    },
+    {
+      "id": 24,
+      "date": "2026-12-24T00:00:00",
       "state": "WAITING",
       "code": "",
       "hint": "",

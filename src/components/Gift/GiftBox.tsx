@@ -1,91 +1,61 @@
 import styles from "./gift.module.css";
 import Counter from "../../lib/counter.ts";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { Colors } from "./ModernGift.tsx";
 
 interface Props {
   maxWidth: string;
+  giftRef: RefObject<HTMLElement | null>;
+  lidRef: RefObject<SVGSVGElement | null>;
+  baseRef: RefObject<SVGSVGElement | null>;
   label: number;
-  color: "red" | "green" | "blue" | "yellow" | "pink" | "orange";
+  color: Colors;
 }
 
-interface Config {
-  colors: {
-    red: {
-      base: string;
-      ribbon: string;
-    };
-    green: {
-      base: string;
-      ribbon: string;
-    };
-    blue: {
-      base: string;
-      ribbon: string;
-    };
-    yellow: {
-      base: string;
-      ribbon: string;
-    };
-    pink: {
-      base: string;
-      ribbon: string;
-    };
-    orange: {
-      base: string;
-      ribbon: string;
-    };
-  };
-}
+export default function GiftBox({ maxWidth, giftRef, lidRef, baseRef, label, color }: Props) {
+  const [ribbonColor, setRibbonColor] = useState<Colors>(Colors.white);
 
-enum Enooc {
-  enooc = "asd",
-  enooca = "asd2",
-  enooca2s = "asdd",
-}
+  useEffect(() => {
+    const selectRibbonColor = () => {
+      setRibbonColor((current) => {
+        switch (color) {
+          case Colors.red:
+            return Colors.olive;
+          case Colors.green:
+            return Colors.olive;
+          case Colors.blue:
+            return Colors.yellow;
+          case Colors.yellow:
+            return Colors.olive;
+          case Colors.olive:
+            return Colors.red;
+          default:
+            return current;
+        }
+      });
+    };
 
-const config: Config = {
-  colors: {
-    red: {
-      base: "#dd4a43",
-      ribbon: "#7ea82d",
-    },
-    green: {
-      base: "#7ea82d",
-      ribbon: "#dd4a43",
-    },
-    blue: {
-      base: "#439ddd",
-      ribbon: "#dcc919",
-    },
-    yellow: {
-      base: "#dcc919",
-      ribbon: "#dd4a43",
-    },
-    pink: {
-      base: "#c646d2",
-      ribbon: "#48c25b",
-    },
-    orange: {
-      base: "#dc7a3a",
-      ribbon: "#6965da",
-    },
-  },
-};
-
-export default function GiftBox({ maxWidth, label, color = "green" }: Props) {
-  // Pasar ref hacia arriba
+    selectRibbonColor();
+  }, [color]);
 
   return (
     <article
+      ref={giftRef}
       className={`${styles.gift} gift-box`}
       style={
         {
-          "--box": config.colors[color].base,
-          "--ribbon": config.colors[color].ribbon,
+          "--box": color,
+          "--ribbon": ribbonColor,
           maxWidth,
         } as React.CSSProperties
       }
     >
-      <svg className={`${styles.lid} lid`} viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <svg
+        ref={lidRef}
+        className={`${styles.lid} lid`}
+        viewBox="0 0 64 64"
+        xmlns="http://www.w3.org/2000/svg"
+      >
         <g id="flat">
           <rect height="12" className={styles["box-base"]} width="58" x="3" y="15" />
           <rect height="12" className={styles["ribbon-base"]} width="12" x="26" y="15" />
@@ -129,7 +99,12 @@ export default function GiftBox({ maxWidth, label, color = "green" }: Props) {
           />
         </g>
       </svg>
-      <svg className={`${styles.base} base`} viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <svg
+        ref={baseRef}
+        className={`${styles.base} base`}
+        viewBox="0 0 64 64"
+        xmlns="http://www.w3.org/2000/svg"
+      >
         <g id="flat">
           <rect height="34" className={styles["box-base"]} width="52" x="6" y="27" />
           <rect height="4" className={styles["box-dark"]} width="52" x="6" y="27" />

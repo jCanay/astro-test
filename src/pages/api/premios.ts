@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import db from "../../lib/database";
+import { getRewardUnlockTime } from "../../lib/rewards";
 
 export const prerender = false;
 
@@ -8,21 +9,29 @@ export const GET: APIRoute = () => {
     const premios = db
       .prepare(
         `
-      SELECT id, fecha, premio, premioDesbloqueado
+      SELECT id, fecha AS date, state, code, hint, imgUrl, title, desc
       FROM premios
       ORDER BY id
     `,
       )
       .all() as {
       id: number;
-      fecha: string;
-      premio: string;
-      premioDesbloqueado: number;
+      date: string;
+      state: string;
+      code: string;
+      hint: string;
+      imgUrl: string;
+      title: string;
+      desc: string;
     }[];
 
+    const now = Date.now();
     const resultado = premios.map((premio) => ({
       ...premio,
-      premioDesbloqueado: premio.premioDesbloqueado === 1,
+      state:
+        premio.state === "WAITING" && getRewardUnlockTime(premio.date) <= now
+          ? "LOCKED"
+          : premio.state,
     }));
 
     return new Response(JSON.stringify(resultado), {

@@ -5,6 +5,7 @@ const SOUND_PATHS = {
   bgMusic: "/audio/snoopy-jazz-music.ogg",
   locked: "/audio/locked.mp3",
   openGift: "/audio/zelda-chest-open-short.ogg",
+  openGiftEnd: "/audio/zelda-chest-open-end.ogg",
 } as const;
 
 type SoundName = keyof typeof SOUND_PATHS;
@@ -41,6 +42,24 @@ export function playSound(name: SoundName, options?: PlaySoundOptions) {
   audio.play().catch(() => {
     console.log(`No se ha podido reproducir el audio ${audio.currentSrc}`);
   });
+}
+
+export function isPlaying(name: SoundName) {
+  const audio = getSound(name);
+
+  return !audio.paused && !audio.ended && audio.currentTime > 0;
+}
+
+export function isMuted(name: SoundName) {
+  return getSound(name).muted;
+}
+
+export function muteSound(name: SoundName) {
+  getSound(name).muted = true;
+}
+
+export function unmuteSound(name: SoundName) {
+  getSound(name).muted = false;
 }
 
 export function pauseSound(name: SoundName, options?: PauseSoundOptions) {

@@ -1,43 +1,24 @@
-import Database from "better-sqlite3";
-import path from "node:path";
+import { closeDatabase, importRewards, type RewardRecord } from "./importar-json.ts";
 
 const verbose = process.argv.includes("--verbose");
-const db = new Database(path.join(process.cwd(), "data", "counter.db"));
-
-const insertar = db.prepare(`
-  INSERT OR REPLACE INTO premios
-  (id, fecha, premio, premioDesbloqueado)
-  VALUES (?, ?, ?, 0)
-`);
-
+const intervalo = 10_000;
 const ahora = Date.now();
+const rewards: RewardRecord[] = Array.from({ length: 24 }, (_, index) => ({
+  id: index + 1,
+  date: new Date(ahora + intervalo * (index + 1)).toISOString(),
+  state: "WAITING",
+  code: "aaa",
+  hint: "El primero de muchos...",
+  imgUrl: "ana-huang.jpg",
+  title: `Rey de la Ira`,
+  desc: "Pa que vuelvas a leer los libros estos guarrindongos que te gustan, jejeje.",
+}));
 
-const importar = db.transaction(() => {
-  for (let i = 1; i <= 25; i++) {
-    const fecha = new Date(ahora + i * 10_000).toISOString();
-
-    insertar.run(i, fecha, `Premio de prueba ${i}`);
-
-    if (verbose) console.log(`Premio ${i}: ${fecha}`);
-  }
-});
-
-importar();
-
-console.log("25 premios de prueba generados correctamente.");
-
-if (verbose) {
-  const premios = db
-    .prepare(
-      `
-  SELECT id, premioDesbloqueado
-  FROM premios
-  ORDER BY id
-`,
-    )
-    .all();
-
-  console.log(premios);
+try {
+  importRewards(rewards, "mock dinámico", verbose);
+} catch (error) {
+  console.error("No se pudieron importar los premios de prueba:", error);
+  process.exitCode = 1;
+} finally {
+  closeDatabase();
 }
-
-db.close();

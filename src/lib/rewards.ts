@@ -1,73 +1,44 @@
-const REWARDS_START_DATE = import.meta.env.REWARDS_START_DATE;
 const REWARDS_TIME_ZONE = "Europe/Madrid";
 
 export interface Reward {
   id: number;
-  title: string;
-  description: string;
-  unlockDay: number;
+  date: string;
+  state: string;
 }
 
-export const rewards: Reward[] = [
-  {
-    id: 1,
-    title: "Recompensa del día 1",
-    description: "Has desbloqueado tu primera recompensa.",
-    unlockDay: 1,
-  },
-  {
-    id: 2,
-    title: "Recompensa del día 2",
-    description: "Has desbloqueado tu segunda recompensa.",
-    unlockDay: 2,
-  },
-  {
-    id: 3,
-    title: "Recompensa del día 3",
-    description: "Has desbloqueado tu tercera recompensa.",
-    unlockDay: 3,
-  },
-];
+export function getRewardUnlockTime(date: string): number {
+  if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(date)) {
+    const timestamp = Date.parse(date);
 
-export function getCurrentCampaignDay(): number {
-  const startDate = REWARDS_START_DATE;
-  const timeZone = REWARDS_TIME_ZONE;
+    if (Number.isNaN(timestamp)) {
+      throw new Error("La fecha del premio no es válida");
+    }
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
-    throw new Error("La fecha de inicio debe tener el formato YYYY-MM-DD");
+    return timestamp;
   }
 
-  const start = new Date(`${startDate}T00:00:00Z`);
-
-  if (Number.isNaN(start.getTime()) || start.toISOString().slice(0, 10) !== startDate) {
-    throw new Error("La fecha de inicio no es válida");
+  if (!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?)?$/.test(date)) {
+    throw new Error("La fecha del premio no tiene un formato válido");
   }
 
-  const now = new Date();
-
-  const currentDate = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now);
-
-  const current = new Date(`${currentDate}T00:00:00Z`);
-
-  const difference = current.getTime() - start.getTime();
-  const millisecondsPerDay = 24 * 60 * 60 * 1000;
-
-  return Math.max(0, Math.floor(difference / millisecondsPerDay) + 1);
+  return getMadridDateTime(date).getTime();
 }
 
-export function getUnlockedRewards(): Reward[] {
-  const currentCampaignDay = getCurrentCampaignDay();
+export function getCurrentCampaignDay(rewards: Reward[]): number {
+  const now = Date.now();
 
-  return rewards.filter((reward) => reward.unlockDay <= currentCampaignDay);
+  return rewards.filter((reward) => getRewardUnlockTime(reward.date) <= now).length;
 }
 
-function getMadridMidnight(date: string): Date {
-  const target = new Date(`${date}T00:00:00Z`);
+export function getUnlockedRewards<T extends Reward>(rewards: T[]): T[] {
+  const now = Date.now();
+
+  return rewards.filter((reward) => getRewardUnlockTime(reward.date) <= now);
+}
+
+function getMadridDateTime(date: string): Date {
+  const dateTime = date.includes("T") ? date : `${date}T00:00:00`;
+  const target = new Date(`${dateTime}Z`);
 
   const formatter = new Intl.DateTimeFormat("en-GB", {
     timeZone: REWARDS_TIME_ZONE,
@@ -98,7 +69,6 @@ function getMadridMidnight(date: string): Date {
 
   const initialOffset = getOffset(target);
   let result = target.getTime() - initialOffset;
-
   const correctedOffset = getOffset(new Date(result));
 
   if (correctedOffset !== initialOffset) {
@@ -108,22 +78,15 @@ function getMadridMidnight(date: string): Date {
   return new Date(result);
 }
 
-export function getNextUnlockTime(): number | null {
-  const currentCampaignDay = getCurrentCampaignDay();
+export function getNextUnlockTime(rewards: Reward[]): number | null {
+  const now = Date.now();
+  const nextUnlockTime = rewards
+    .filter((reward) => reward.state === "WAITING")
+    .map((reward) => getRewardUnlockTime(reward.date))
+    .filter((unlockTime) => unlockTime > now)
+    .sort((first, second) => first - second)[0];
 
-  const nextReward = rewards.find((reward) => reward.unlockDay > currentCampaignDay);
-
-  if (!nextReward) {
-    return null;
-  }
-
-  const nextDate = new Date(`${REWARDS_START_DATE}T00:00:00Z`);
-
-  nextDate.setUTCDate(nextDate.getUTCDate() + nextReward.unlockDay - 1);
-
-  const nextDateString = nextDate.toISOString().slice(0, 10);
-
-  return getMadridMidnight(nextDateString).getTime();
+  return nextUnlockTime ?? null;
 }
 
 export interface Countdown {
@@ -134,7 +97,6 @@ export interface Countdown {
 
 export function getCountdown(targetTime: number): Countdown {
   const remainingMilliseconds = Math.max(0, targetTime - Date.now());
-
   const totalSeconds = Math.floor(remainingMilliseconds / 1000);
 
   return {
@@ -144,8 +106,8 @@ export function getCountdown(targetTime: number): Countdown {
   };
 }
 
-export function getNextRewardCountdown(): Countdown | null {
-  const nextUnlockTime = getNextUnlockTime();
+export function getNextRewardCountdown(rewards: Reward[]): Countdown | null {
+  const nextUnlockTime = getNextUnlockTime(rewards);
 
   if (nextUnlockTime === null) {
     return null;

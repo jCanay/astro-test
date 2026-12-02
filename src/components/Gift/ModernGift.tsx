@@ -1,38 +1,11 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import "./modern-gift.css";
 import GiftBox from "./GiftBox.tsx";
-import { createTimeline } from "animejs";
+import { animate, createTimeline } from "animejs";
 import VanillaTilt from "vanilla-tilt";
 import { pauseSound, playSound } from "../../lib/sounds.ts";
 import Confetti from "react-confetti";
-
-const codes = ["aaa", "bbb", "ccc"];
-
-const mock = {
-  id: 1,
-  date: "2026-12-01T00:00:00",
-  state: "WAITING",
-  hint: "",
-  imgUrl: "",
-  title: "",
-  desc: "",
-};
-
-const mock_locked = {
-  id: 1,
-  fecha: "2026-12-01T00:00:00",
-  premio: "",
-  hint: "",
-  state: "LOCKED",
-};
-
-const mock_unlocked = {
-  id: 1,
-  fecha: "2026-12-01T00:00:00",
-  premio: "",
-  hint: "",
-  state: "UNLOCKED",
-};
+import { usePremios } from "../../hooks/usePremios.tsx";
 
 export enum Colors {
   red = "#9f3b46",
@@ -45,11 +18,11 @@ export enum Colors {
 }
 
 export enum State {
-  WAITING, // Esperando a que pueda ser desbloqueado
-  LOCKED, // Bloqueado, aun no se puede abrir
-  UNLOCKED, // Desbloqueado, pero aún no abierto
-  OPENED, // Abierto, pero sin ver animación
-  READY, //
+  WAITING = "WAITING", // Esperando a que pueda ser desbloqueado
+  LOCKED = "LOCKED", // Bloqueado, aun no se puede abrir
+  UNLOCKED = "UNLOCKED", // Desbloqueado, pero aún no abierto
+  OPENED = "OPENED", // Abierto, pero sin ver animación
+  READY = "READY", // Ya abierto, premio visto
 }
 
 interface TiltElement extends HTMLElement {
@@ -60,7 +33,19 @@ interface DialogTiltElement extends HTMLDialogElement {
   vanillaTilt?: VanillaTilt;
 }
 
+export interface PremioData {
+  id: number;
+  date: string;
+  state: State;
+  code: string;
+  hint: string;
+  imgUrl: string;
+  title: string;
+  desc: string;
+}
+
 interface Props {
+  data: PremioData;
   state: State;
   label: number;
   color?: Colors;
@@ -114,6 +99,7 @@ const playAnimation = (element: HTMLElement | null, state: State) => {
 };
 
 export default function ModernGift({
+  data,
   state = State.WAITING,
   label,
   color = Colors.white,
@@ -123,16 +109,24 @@ export default function ModernGift({
 }: Props) {
   const [currentState, setCurrentState] = useState<State>(state);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [origin, setOrigin] = useState<Coords>({ x: 0, y: 0 });
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
+  const [hideControls, setHideControls] = useState(false);
+
+  const { postState } = usePremios();
+
   const dialogRef = useRef<DialogTiltElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
   const noteRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<TiltElement>(null);
   const articleRef = useRef<TiltElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
-  const [origin, setOrigin] = useState<Coords>({ x: 0, y: 0 });
-  const [showConfetti, setShowConfetti] = useState(false);
-  const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
-  const [hideControls, setHideControls] = useState(false);
+  const giftRef = useRef<HTMLElement>(null);
+  const lidRef = useRef<SVGSVGElement>(null);
+  const baseRef = useRef<SVGSVGElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const updateSize = () => {
@@ -142,6 +136,25 @@ export default function ModernGift({
     window.addEventListener("resize", updateSize);
     return () => window.removeEventListener("resize", updateSize);
   }, []);
+
+  useEffect(() => {
+    const setStates = () => {
+      const savedState = data.state as State;
+      setCurrentState(savedState);
+
+      if (data.state == State.OPENED) setCSSToOpened();
+    };
+
+    setStates();
+  }, [data]);
+
+  useEffect(() => {
+    const checkCSS = () => {
+      if (currentState == State.OPENED) setCSSToOpened();
+    };
+
+    checkCSS();
+  }, [currentState]);
 
   useEffect(() => {
     const modal = dialogRef.current;
@@ -160,7 +173,6 @@ export default function ModernGift({
       speed: 400, // Velocidad de la transición
       scale: 1.0, // Ligero zoom al pasar el ratón
       glare: true, // Efecto de brillo
-      perspective: 500,
       "max-glare": 0.6, // Intensidad del brillo (0 a 1)
       gyroscope: true, // Boolean to enable/disable device orientation detection,
       gyroscopeMinAngleX: -30, // This is the bottom limit of the device angle on X axis, meaning that a device rotated at this angle would tilt the element as if the mouse was on the left border of the element;
@@ -193,6 +205,8 @@ export default function ModernGift({
   }, []);
 
   const handleOpenModal = () => {
+    if (currentState == State.OPENED) setCSSToOpened();
+
     const node = articleRef.current;
     if (!node) return;
 
@@ -217,6 +231,7 @@ export default function ModernGift({
   };
 
   const handleModalClick = (event: MouseEvent<HTMLDialogElement>) => {
+    if (currentState == State.OPENED) setCSSToOpened();
     // Change modal state
     if (event.target === event.currentTarget) {
       setIsModalOpen(false);
@@ -279,28 +294,30 @@ export default function ModernGift({
   const handleUnlockBtn = async () => {
     if (!checkCode()) return;
 
+    const newState = await postState(data, State.UNLOCKED);
+    setCurrentState((current) => newState ?? current);
+
     await playOpeningAnimation();
 
-    setCurrentState(State.READY);
+    setCSSToOpened();
+    const finalState = await postState(data, State.OPENED);
+    setCurrentState((current) => finalState ?? current);
   };
 
   const checkCode = () => {
+    if (data?.code === null) return;
+
     const value = codeRef.current?.value.trim().toLowerCase() ?? "";
 
-    if (!codes.includes(value)) {
+    if (value != data.code) {
       alert("El código no es válido");
       return false;
     }
+
     return true;
   };
 
   const playOpeningAnimation = async () => {
-    // Init animation
-    setHideControls(true);
-    playBoxOpeningAnimation();
-    pauseSound("bgMusic", { fadeDuration: 200 });
-    playSound("openGift");
-
     // Remove the posibility to miss out the animation (no F5 control)
     const dialog = dialogRef.current;
     if (dialog) {
@@ -311,40 +328,176 @@ export default function ModernGift({
     const spotlight = spotlightRef.current;
     if (spotlight) spotlight.classList.add("active");
 
+    // Init animation
+    setHideControls(true);
+    playBoxOpeningAnimation();
+    pauseSound("bgMusic", { fadeDuration: 200 });
+    playSound("openGift");
+
     // Wait for the animation to finish
     new Promise((r) => setTimeout(r, 2000)).then(() => {
       setHideControls(true);
     });
-    await new Promise((r) => setTimeout(r, 5000));
+    await new Promise((r) => setTimeout(r, 5300));
 
     // Cleanup
     if (dialog) {
+      await new Promise((r) => setTimeout(r, 2000));
       dialog.style.pointerEvents = "all";
       dialog.classList.remove("hide");
     }
     if (spotlight) spotlight.classList.remove("active");
 
     setShowConfetti(true);
-    playSound("bgMusic", { fadeDuration: 500, loop: true });
+  };
+
+  const setCSSToOpened = () => {
+    const gift = giftRef.current;
+    const lid = lidRef.current;
+    const base = baseRef.current;
+    const note = noteRef.current;
+    const container = containerRef.current;
+
+    if (!gift || !lid || !base || !note || !container) return;
+
+    gift.style.opacity = "0";
+    note.style.transform = `translateZ(60px) translateY(0px) scaleY(100%) `;
+    container.style.filter = "blur(0px)";
+    console.log(gift.style.opacity);
   };
 
   const playBoxOpeningAnimation = () => {
+    const gift = giftRef.current;
+    const lid = lidRef.current;
+    const base = baseRef.current;
+    const note = noteRef.current;
+    const container = containerRef.current;
+
+    if (!gift || !lid || !base || !note || !container) return;
+
+    const shake = animate(gift, {
+      rotateZ: ["0deg", "-5deg", "5deg", "-5deg", "5deg", "0deg"],
+      duration: 1000,
+      playbackEase: "inOutBack",
+      autoplay: false,
+    });
+
+    const spin = animate(note, {
+      rotateX: ["180deg", "720deg"],
+      duration: 2000,
+      playbackEase: "inOutExpo",
+      autoplay: false,
+    });
+
     const timeline = createTimeline()
-      .add(".lid", {
-        delay: 100,
-        duration: 1000,
-        ease: "inOutBack",
-        translateY: "-100px",
+      .set(lid, {
+        translateY: "0px",
+        translateX: "0px",
+        translateZ: "0px",
+        scale: "100%",
+        opacity: "1",
       })
-      .add(".lid", {
-        delay: 500,
-        duration: 1000,
-        ease: "inExpo",
-        rotate: "-60deg",
-        translateY: "-250px",
-        translateX: "-100px",
-        opacity: "0",
-      });
+      .set(gift, {
+        translateZ: "50px",
+      })
+      .set(note, {
+        translateZ: "45px",
+        translateY: "-45px",
+        scaleY: "20%",
+      })
+      .label("start")
+      .sync(shake)
+      .add(lid, {
+        duration: 500,
+        ease: "outQuad",
+        translateY: "20px",
+      })
+      .label("lidDown")
+      .add(note, {
+        translateY: ["-45px", "-250px"],
+        duration: 1750,
+        ease: "inOutExpo",
+      })
+      .add(
+        note,
+        {
+          scaleY: "100%",
+          duration: 900,
+          ease: "inOutExpo",
+        },
+        "lidDown+=400",
+      )
+      .add(
+        base,
+        {
+          ease: "inOut",
+          opacity: "0",
+          duration: 500,
+        },
+        "lidDown+=1000",
+      )
+      .label("noteUp")
+      .add(
+        note,
+        {
+          translateZ: "60px",
+          duration: 1000,
+          ease: "inOut",
+        },
+        "lidDown+=2000",
+      )
+      .sync(spin, "lidDown+=700")
+      .add(
+        note,
+        {
+          translateY: ["-250px", "0px"],
+          duration: 2000,
+          ease: "inOutExpo",
+        },
+        "lidDown+=1200",
+      )
+      .add(
+        lid,
+        {
+          duration: 500,
+          ease: "inOut",
+          translateZ: "-20px",
+        },
+        "lidDown+=375",
+      )
+      .add(
+        lid,
+        {
+          duration: 1000,
+          ease: "outBack(8)",
+          translateY: "-80px",
+        },
+        "lidDown+=200",
+      )
+      .label("lidUp")
+      .add(
+        lid,
+        {
+          delay: 0,
+          duration: 600,
+          ease: "inExpo",
+          translateY: "300px",
+          scale: "0%",
+          opacity: "0",
+        },
+        "lidDown+=800",
+      )
+      .label("lidOut")
+      .set(note, { translateZ: "60px" })
+      .label("post")
+      .add({ duration: 500 })
+      .call(() => playSound("openGiftEnd"))
+      .add(container, {
+        filter: ["blur(20px)", "blur(0px)"],
+        duration: 500,
+        ease: "linear",
+      })
+      .call(() => playSound("bgMusic", { fadeDuration: 1000, loop: true }), "<<+=2500");
 
     timeline.play();
   };
@@ -379,7 +532,7 @@ export default function ModernGift({
       <dialog
         ref={dialogRef}
         id={`modal${label}`}
-        className="gift-modal"
+        className="gift-modal giftOpened"
         aria-label={`Regalo ${label}`}
         onClose={() => setIsModalOpen(false)}
         onClick={handleModalClick}
@@ -392,27 +545,37 @@ export default function ModernGift({
       >
         <section ref={modalRef}>
           <div className="wrapper">
-            <GiftBox color="yellow" label={1} maxWidth="30rem" />
+            <GiftBox
+              color={bgColor}
+              giftRef={giftRef}
+              baseRef={baseRef}
+              lidRef={lidRef}
+              label={1}
+              maxWidth="30rem"
+            />
             <div ref={noteRef} className="note">
-              <img></img>
-              <h4>Regalo del día {label}</h4>
-              <p>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Aperiam incidunt
-                exercitationem dignissimos soluta quasi, ipsam dolorem sunt! Iure hic eveniet
-                corrupti asperiores vitae consequuntur suscipit saepe, nulla quae molestias sunt!
-              </p>
+              <div ref={containerRef} className="container">
+                <img src={`/img/${data.imgUrl}`} alt="" />
+                <h4>{data.title}</h4>
+                <p>{data.desc}</p>
+              </div>
             </div>
-            <span>{label}</span>
-            {!hideControls && currentState == State.LOCKED && (
-              <>
-                <input ref={codeRef} type="text" />
-                <button onClick={handleUnlockBtn} type="button">
-                  Unlock
-                </button>
-              </>
-            )}
+            {/* <span>{label}</span> */}
           </div>
         </section>
+        <div ref={controlsRef} className={`controls ${currentState != State.LOCKED && "hidden"}`}>
+          <div className="input-container">
+            <input placeholder="000" ref={codeRef} type="text" maxLength={3} />
+            <div className="items">
+              <div className="box"></div>
+              <div className="box"></div>
+              <div className="box"></div>
+            </div>
+          </div>
+          <button onClick={handleUnlockBtn} type="button">
+            Desbloquear
+          </button>
+        </div>
         <div ref={spotlightRef} className="spotlight"></div>
         {showConfetti && (
           <Confetti

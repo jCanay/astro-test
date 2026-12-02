@@ -9,6 +9,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "db:import": "node scripts/importar-premios.ts",
+    "db:mock": "node scripts/importar-test.ts",
     "astro": "astro",
     "lint": "eslint .",
     "format": "prettier --write .",

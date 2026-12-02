@@ -2,9 +2,9 @@
 import { defineConfig } from "astro/config";
 import node from "@astrojs/node";
 import react from "@astrojs/react";
-import basicSsl from "@vitejs/plugin-basic-ssl";
 
 export default defineConfig({
+  output: "server",
   adapter: node({
     mode: "standalone",
   }),
@@ -15,7 +15,7 @@ export default defineConfig({
   integrations: [react()],
 
   vite: {
-    plugins: [basicSsl()],
+    plugins: [],
     optimizeDeps: {
       include: ["react", "react-dom", "react-dom/client", "react/jsx-runtime"],
     },

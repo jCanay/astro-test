@@ -8,15 +8,25 @@ import PresentDesign from "../components/PresentDesign.astro";
 ---
 
 <script>
+  import { animate } from "animejs";
   import { playSound } from "../lib/sounds";
 
   const video = document.querySelector<HTMLVideoElement>("video.snoopy")!;
   const trigger = document.querySelector<HTMLElement>("div.screen")!;
   const content = document.querySelector<HTMLElement>("div.advent")!;
 
-  trigger.addEventListener("click", () => {
+  trigger.addEventListener("click", async () => {
     video.play();
-    playSound("bgMusic", { loop: true });
+    playSound("bgMusic", { fadeDuration: 3000, loop: true });
+
+    const animation = animate(trigger, {
+      translateY: "-100dvh",
+      duration: 2500,
+      ease: "inExpo",
+    });
+
+    await animation.play();
+
     trigger.style.zIndex = "0";
     trigger.style.backgroundColor = "transparent";
     content.style.pointerEvents = "all";
@@ -60,7 +70,9 @@ import PresentDesign from "../components/PresentDesign.astro";
   <body>
     <!-- <PresentDesign /> -->
     <main>
-      <div class="screen" />
+      <div class="screen">
+        <span>Haz click para empezar</span>
+      </div>
       <video loop class="snoopy">
         <source src="video/snoopy-bg-short.mp4" type="video/mp4" />
       </video>
@@ -82,6 +94,10 @@ import PresentDesign from "../components/PresentDesign.astro";
 </html>
 
 <style is:global>
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
   * {
     box-sizing: border-box;
     margin: 0;
@@ -131,10 +147,24 @@ import PresentDesign from "../components/PresentDesign.astro";
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: #f005;
+    background-color: #fff;
     /* pointer-events: none; */
     cursor: pointer;
     z-index: 1;
+
+    & span {
+      padding: 4rem;
+      text-align: center;
+      font-family: "Great Vibes", cursive;
+      font-size: calc(5dvw + clamp(5rem, 2.5dvw, 1rem));
+      position: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      width: 100dvw;
+      height: 100dvh;
+    }
   }
 
   video.snoopy {

@@ -1,0 +1,44 @@
+.muteButton {
+  appearance: none;
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: 100rem;
+  aspect-ratio: 1;
+  cursor: pointer;
+
+  transition: 250ms;
+  transition-property: border, scale, background-color;
+
+  &:active {
+    scale: 90%;
+  }
+}
+
+.btnWhite {
+  composes: muteButton;
+  color: white;
+  background-color: #fff4;
+  border: solid 2px #fff0;
+
+  &:hover {
+    background-color: #fff6;
+    border: solid 2px #ffff;
+  }
+}
+
+.btnRed {
+  composes: muteButton;
+  color: red;
+  background-color: #f004;
+  border: solid 2px #f000;
+
+  &:hover {
+    background-color: #f006;
+    border: solid 2px #f00f;
+  }
+}
