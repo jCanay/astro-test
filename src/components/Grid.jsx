@@ -12,7 +12,7 @@ const giftDesigns = [
 	{ bgImageSrc: "/gift/square15.svg", bgColor: Colors.blue, labelPos: "tr" },
 	{ bgImageSrc: "/gift/square8.svg", bgColor: Colors.red },
 	{ bgImageSrc: "/gift/square7.svg", bgColor: Colors.green },
-	{ bgImageSrc: "/gift/square10.svg", bgColor: Colors.blue },
+	{ bgImageSrc: "/gift/square9.svg", bgColor: Colors.blue, labelPos: "tr" },
 	{ bgImageSrc: "/gift/square11.svg", bgColor: Colors.red },
 	{ bgImageSrc: "/gift/square12.svg", bgColor: Colors.yellow },
 	{ bgImageSrc: "/gift/square13.svg", bgColor: Colors.blue, labelPos: "tl" },
