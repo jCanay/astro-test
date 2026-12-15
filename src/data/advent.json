@@ -126,9 +126,9 @@
       "state": "WAITING",
       "code": "b2s",
       "hint": "",
-      "imgUrl": "",
-      "title": "",
-      "desc": ""
+      "imgUrl": "burger.webp",
+      "title": "Vale comicena",
+      "desc": "Te invito a comer o a cenar donde quieras. Válido hasta el 08/07/2026."
     },
     {
       "id": 14,
@@ -136,9 +136,9 @@
       "state": "WAITING",
       "code": "p9g",
       "hint": "",
-      "imgUrl": "",
-      "title": "",
-      "desc": ""
+      "imgUrl": "candy.png",
+      "title": "Chuches!!",
+      "desc": "Tu equivalente a la coca porque te pone eléctrica. No te los comas todos a la vez."
     },
     {
       "id": 15,
@@ -146,9 +146,9 @@
       "state": "WAITING",
       "code": "w5v",
       "hint": "",
-      "imgUrl": "",
-      "title": "",
-      "desc": ""
+      "imgUrl": "stalker.jpg",
+      "title": "Un Stalker por Navidad",
+      "desc": "Otro librito de esos guarros que te gustan. Ya van dos y ni empezaste el primero, :/"
     },
     {
       "id": 16,
